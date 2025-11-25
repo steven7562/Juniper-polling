@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+from jnpr.junos import Device
+from jnpr.junos.exception import ConnectError
+from jnpr.junos.op.ifstat import IfstatTable
+
+# Replace with your router details
+HOST = "192.168.1.1"
+USER = "netconfuser"
+PASSWORD = "yourpassword"
+
+def poll_interface_stats():
+    try:
+        # Connect to the Juniper device
+        dev = Device(host=HOST, user=USER, passwd=PASSWORD)
+        dev.open()
+
+        # Load interface statistics table
+        if_stats = IfstatTable(dev)
+        if_stats.get()
+
+        # Print stats for each interface
+        for interface in if_stats:
+            print(f"Interface: {interface.name}")
+            print(f"  Input bytes: {interface.ibytes}")
+            print(f"  Output bytes: {interface.obytes}")
+            print(f"  Input errors: {interface.ierrors}")
+            print(f"  Output errors: {interface.oerrors}")
+            print("-" * 40)
+
+        dev.close()
+
+    except ConnectError as err:
+        print(f"Cannot connect to device: {err}")
+    except Exception as e:
+        print(f"Error: {e}")
+
+if __name__ == "__main__":
+    poll_interface_stats()
